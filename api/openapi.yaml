@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info:
+  title: PO companion
+  version: 0.0.1
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /votes:
+    post:
+      summary: Vote abgeben
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteCreate'
+            example:
+              userId: "user@example.com"
+              ticketId: "ABC-42"
+              secTicketId: "ABC-4711"
+              value: 4
+              type: "CoD"
+      responses:
+        '201':
+          description: Angelegt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vote'
+        '400':
+          description: Ungültige Eingabe
+
+components:
+  schemas:
+    VoteCreate:
+      type: object
+      required: [userId, ticketId, value]
+      properties:
+        userId:
+          type: string
+        ticketId:
+          type: string
+        value:
+          type: integer
+          minimum: 1
+          maximum: 10
+
+    Vote:
+      allOf:
+        - $ref: '#/components/schemas/VoteCreate'
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
